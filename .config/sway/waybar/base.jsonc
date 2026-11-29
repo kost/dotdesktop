@@ -1,0 +1,98 @@
+{
+    "layer": "top",
+    "position": "bottom",
+    "height": 28,
+    "spacing": 6,
+    "modules-left": ["sway/workspaces", "sway/mode"],
+    "modules-center": [],
+
+    "sway/workspaces": {
+        "disable-scroll": false,
+        "all-outputs": false,
+        "format": "{name}"
+    },
+
+    "sway/mode": {
+        "format": "<span style=\"italic\">{}</span>"
+    },
+
+    "custom/net": {
+        "exec": "exec /usr/bin/python3 ~/.config/sway/scripts/waybar_module.py net",
+        "return-type": "json",
+        "on-click": "swaymsg -q exec nm-connection-editor",
+        "on-click-right": "sh -c 'notify-send -t 7000 \"Network Interfaces & Listening Ports\" \"$(ip -br addr; echo; ss -tuln | head -n 12)\"'"
+    },
+
+    "cpu": {
+        "interval": 3,
+        "format": "<span foreground='#00e5ff'> {usage:2}%</span>",
+        "tooltip": true,
+        "on-click": "swaymsg -q exec \"foot --app-id=float-ops -T 'System Monitor' htop\""
+    },
+
+    "temperature": {
+        "thermal-zone": 12,
+        "interval": 5,
+        "critical-threshold": 80,
+        "format": "<span foreground='#94a3b8'>{temperatureC}°C</span>",
+        "format-critical": "<span foreground='#ff2a55'><b>{temperatureC}°C</b></span>",
+        "tooltip": true
+    },
+
+    "memory": {
+        "interval": 4,
+        "format": "<span foreground='#38bdf8'></span> {used:0.1f}/{total:0.0f}G",
+        "tooltip-format": "RAM: {used:0.1f}/{total:0.1f} GiB ({percentage}%)\nSwap: {swapUsed:0.1f}/{swapTotal:0.1f} GiB",
+        "on-click": "swaymsg -q exec \"foot --app-id=float-ops -T 'System Monitor' htop\""
+    },
+
+    "pulseaudio": {
+        "format": "<span foreground='#00e5ff'>{icon}</span> {volume}%",
+        "format-muted": "<span foreground='#64748b'> MUTE</span>",
+        "format-icons": {
+            "default": ["", "", ""]
+        },
+        "scroll-step": 5,
+        "on-click": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "on-click-right": "swaymsg -q exec pavucontrol",
+        "tooltip-format": "{desc} — {volume}%"
+    },
+
+    "battery": {
+        "interval": 10,
+        "states": {
+            "good": 60,
+            "warning": 35,
+            "critical": 15
+        },
+        "format": "<b>{icon} {capacity}%</b>",
+        "format-charging": "<span foreground='#00ff9d'><b> {capacity}%</b></span>",
+        "format-plugged": "<span foreground='#00ff9d'><b> {capacity}%</b></span>",
+        "format-icons": ["", "", "", "", ""],
+        "tooltip-format": "{capacity}% · {power:0.1f}W · {timeTo}",
+        "on-click": "/usr/bin/python3 ~/.config/sway/scripts/waybar_module.py battery-cycle",
+        "on-click-right": "/usr/bin/python3 ~/.config/sway/scripts/waybar_module.py battery-info"
+    },
+
+    "custom/hud": {
+        "exec": "/usr/bin/python3 ~/.config/sway/scripts/waybar_module.py hud-once",
+        "return-type": "json",
+        "interval": "once",
+        "signal": 9,
+        "on-click": "pkill -USR1 cyberpunk-hud",
+        "on-click-right": "/usr/bin/python3 ~/.config/sway/scripts/waybar_module.py hud-cycle"
+    },
+
+    "clock": {
+        "interval": 15,
+        "format": "<span foreground='#00e5ff'> {0:%a %d %b}</span>  <span foreground='#e2e8f0'><b> {0:%H:%M}</b></span>",
+        "tooltip-format": "<tt>{calendar}</tt>",
+        "on-click": "swaymsg -q exec gnome-calendar",
+        "on-click-right": "~/.config/sway/scripts/cycle_verbosity.sh"
+    },
+
+    "tray": {
+        "icon-size": 16,
+        "spacing": 6
+    }
+}

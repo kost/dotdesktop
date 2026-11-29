@@ -1,0 +1,11 @@
+{
+    "include": ["~/.config/sway/waybar/base.jsonc"],
+    "modules-right": [
+        "battery",
+        "clock",
+        "tray"
+    ],
+    "clock": {
+        "format": "<span foreground='#e2e8f0'><b> {0:%H:%M}</b></span>"
+    }
+}

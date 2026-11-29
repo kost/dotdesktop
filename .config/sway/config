@@ -1,0 +1,225 @@
+# ==============================================================================
+#  CYBERPUNK SWAY CONFIGURATION
+#  Bottom Telemetry Panel · Native Wayland Cyberpunk Conky + Live Log Tail HUD
+#  Press $mod+F1 anytime for the interactive keybindings cheatsheet.
+# ==============================================================================
+
+### Variables
+set $mod Mod4
+set $left h
+set $down j
+set $up k
+set $right l
+
+set $term kitty
+set $foot foot
+set $quaketerm exec sh -c 'swaymsg "[app_id=\"ops-scratchpad\"] scratchpad show" || kitty --class ops-scratchpad -T "Ops Console"'
+set $menu dmenu_path | wmenu -f "Ubuntu Sans Mono 11" -N 0b0f17 -n 94a3b8 -M 00e5ff -m 0b0f17 -S 00e5ff -s 0b0f17 -p "ops> " | xargs swaymsg exec --
+
+# Cyberpunk Color Palette
+set $bg       #0b0f17
+set $surface  #111827
+set $accent   #00e5ff
+set $blue     #38bdf8
+set $green    #00ff9d
+set $amber    #ff9f1c
+set $red      #ff2a55
+set $muted    #334155
+set $text     #e2e8f0
+set $dim      #64748b
+
+include /etc/sway/config-vars.d/*
+
+### Visual Polish: Wallpaper, Gaps, Borders, Typography
+font pango:Ubuntu Sans Mono 10
+
+output * bg ~/.config/sway/wallpaper.png fill
+output "BNQ BenQ PD3200U S9H01381019" scale 1.5
+
+gaps inner 8
+gaps outer 4
+smart_gaps on
+
+default_border pixel 2
+default_floating_border pixel 2
+smart_borders on
+titlebar_border_thickness 1
+titlebar_padding 6 3
+
+# Window colors         border    bg        text    indicator child_border
+client.focused          $accent   $surface  $text   $green    $accent
+client.focused_inactive $muted    $bg       $dim    $muted    $muted
+client.unfocused        #1e293b   $bg       $dim    #1e293b   #1e293b
+client.urgent           $red      $red      $bg     $red      $red
+
+### Background Daemons & Native Wayland Cyberpunk HUD (Conky + Live Log Tail)
+exec_always ~/.config/sway/scripts/start_hud.sh
+exec_always sh -c 'pkill -x dunst 2>/dev/null; exec dunst'
+exec_always sh -c 'pkill -x nm-applet 2>/dev/null; exec nm-applet --indicator'
+exec_always sh -c 'pgrep -x diodon >/dev/null || exec diodon'
+
+# Auto-lock (5 min) & screen power management (10 min)
+exec_always ~/.config/sway/scripts/start_idle.sh
+
+### Input Configuration
+input type:touchpad {
+    dwt enabled
+    tap enabled
+    natural_scroll enabled
+    middle_emulation enabled
+    accel_profile adaptive
+}
+
+input type:keyboard {
+    repeat_delay 260
+    repeat_rate 35
+}
+
+### Floating Window Rules
+for_window [app_id="float-ops"] floating enable, resize set 960 620, move position center, border pixel 2
+for_window [app_id="ops-scratchpad"] floating enable, resize set 1100 640, move position center, move scratchpad, scratchpad show
+for_window [app_id="pavucontrol"] floating enable, resize set 820 520
+for_window [app_id="nm-connection-editor"] floating enable
+for_window [window_role="pop-up"] floating enable
+for_window [window_role="dialog"] floating enable
+for_window [window_type="dialog"] floating enable
+
+### Key Bindings — Basics
+    # Terminal & Launcher
+    bindsym $mod+Return exec $term
+    bindsym $mod+Shift+Return exec $foot
+    bindsym $mod+d exec $menu
+    # bindsym $mod+Shift+q kill
+    bindsym $mod+q kill
+
+    # Dropdown Quake-style Ops Scratchpad Terminal ($mod + `)
+    bindsym $mod+grave $quaketerm
+
+    # Interactive Keybindings Cheatsheet
+    bindsym $mod+F1 exec foot --app-id=float-ops -T "Sway Keybindings" ~/.config/sway/scripts/cheatsheet.sh
+
+    # Background Cyberpunk Conky + Log Tail HUD & Bottom Panel Controls
+    bindsym $mod+Shift+t exec pkill -USR1 cyberpunk-hud
+    bindsym $mod+Shift+g exec sh -c 'pkill -USR2 cyberpunk-hud && notify-send -t 1800 "Cyberpunk Log Tail" "Cycled log filter (ALL / SEC / ERR)"'
+    bindsym $mod+Shift+b exec ~/.config/sway/scripts/cycle_verbosity.sh
+
+    # Lock screen (swaylock), external display mode, and privacy mode
+    bindsym $mod+l exec ~/.config/sway/scripts/lock.sh
+    bindsym $mod+k exec /usr/bin/python3 ~/.config/sway/scripts/display_mode.py cycle
+    bindsym $mod+j exec ~/.config/sway/scripts/privacy_mode.sh
+
+    # Drag/resize floating windows with $mod + mouse
+    floating_modifier $mod normal
+
+    # Reload config
+    bindsym $mod+Shift+c reload
+
+    # Exit sway
+    bindsym $mod+Shift+q exit
+    bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit Sway Wayland session?' -B 'Yes, exit sway' 'swaymsg exit'
+
+### Hardware Keys — Audio & Brightness (with Dunst OSD)
+    bindsym --locked XF86AudioRaiseVolume exec ~/.config/sway/scripts/media.sh vol-up
+    bindsym --locked XF86AudioLowerVolume exec ~/.config/sway/scripts/media.sh vol-down
+    bindsym --locked XF86AudioMute exec ~/.config/sway/scripts/media.sh vol-mute
+    bindsym --locked XF86AudioMicMute exec ~/.config/sway/scripts/media.sh mic-mute
+    bindsym --locked XF86MonBrightnessUp exec ~/.config/sway/scripts/media.sh bright-up
+    bindsym --locked XF86MonBrightnessDown exec ~/.config/sway/scripts/media.sh bright-down
+
+### Moving Around
+    bindsym $mod+$left focus left
+
+    bindsym $mod+Left focus left
+    bindsym $mod+Down focus down
+    bindsym $mod+Up focus up
+    bindsym $mod+Right focus right
+
+    bindsym $mod+Shift+$left move left
+    bindsym $mod+Shift+$down move down
+    bindsym $mod+Shift+$up move up
+    bindsym $mod+Shift+$right move right
+
+    bindsym $mod+Shift+Left move left
+    bindsym $mod+Shift+Down move down
+    bindsym $mod+Shift+Up move up
+    bindsym $mod+Shift+Right move right
+
+### Workspaces
+    bindsym $mod+1 workspace number 1
+    bindsym $mod+2 workspace number 2
+    bindsym $mod+3 workspace number 3
+    bindsym $mod+4 workspace number 4
+    bindsym $mod+5 workspace number 5
+    bindsym $mod+6 workspace number 6
+    bindsym $mod+7 workspace number 7
+    bindsym $mod+8 workspace number 8
+    bindsym $mod+9 workspace number 9
+    bindsym $mod+0 workspace number 10
+
+    bindsym $mod+Shift+1 move container to workspace number 1
+    bindsym $mod+Shift+2 move container to workspace number 2
+    bindsym $mod+Shift+3 move container to workspace number 3
+    bindsym $mod+Shift+4 move container to workspace number 4
+    bindsym $mod+Shift+5 move container to workspace number 5
+    bindsym $mod+Shift+6 move container to workspace number 6
+    bindsym $mod+Shift+7 move container to workspace number 7
+    bindsym $mod+Shift+8 move container to workspace number 8
+    bindsym $mod+Shift+9 move container to workspace number 9
+    bindsym $mod+Shift+0 move container to workspace number 10
+
+    # Quick workspace cycling
+    bindsym $mod+bracketleft workspace prev
+    bindsym $mod+bracketright workspace next
+
+### Layout Controls
+    bindsym $mod+b splith
+    bindsym $mod+v splitv
+    bindsym $mod+s layout stacking
+    bindsym $mod+w layout tabbed
+    bindsym $mod+e layout toggle split
+    bindsym $mod+f fullscreen
+    bindsym $mod+Shift+space floating toggle
+    bindsym $mod+space focus mode_toggle
+    bindsym $mod+a focus parent
+
+### Scratchpad
+    bindsym $mod+Shift+minus move scratchpad
+    bindsym $mod+minus scratchpad show
+
+### Resize Mode
+mode "RESIZE" {
+    bindsym $left resize shrink width 20px
+    bindsym $down resize grow height 20px
+    bindsym $up resize shrink height 20px
+    bindsym $right resize grow width 20px
+
+    bindsym Left resize shrink width 20px
+    bindsym Down resize grow height 20px
+    bindsym Up resize shrink height 20px
+    bindsym Right resize grow width 20px
+
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+    bindsym $mod+r mode "default"
+}
+bindsym $mod+r mode "RESIZE"
+
+### Power Menu Mode ($mod+Shift+p)
+set $mode_power "POWER: [l]ock  [e]xit  [s]uspend  [r]eboot  [p]oweroff"
+mode $mode_power {
+    bindsym l exec ~/.config/sway/scripts/lock.sh, mode "default"
+    bindsym e exec swaymsg exit, mode "default"
+    bindsym s exec sh -c '~/.config/sway/scripts/lock.sh && systemctl suspend', mode "default"
+    bindsym r exec systemctl reboot, mode "default"
+    bindsym p exec systemctl poweroff, mode "default"
+
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+bindsym $mod+Shift+p mode $mode_power
+
+### Bottom Telemetry Panel (uncomment ONE: waybar or swaybar)
+include ~/.config/sway/bar-waybar.conf
+# include ~/.config/sway/bar-swaybar.conf
+
+include /etc/sway/config.d/*

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.o
+hud/cyberpunk-hud
+hud/*-client-protocol.h
+hud/*-protocol.c

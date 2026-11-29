@@ -1,0 +1,14 @@
+{
+    "include": ["~/.config/sway/waybar/base.jsonc"],
+    "modules-right": [
+        "custom/net",
+        "cpu",
+        "temperature",
+        "memory",
+        "pulseaudio",
+        "battery",
+        "custom/hud",
+        "clock",
+        "tray"
+    ]
+}
